@@ -1,6 +1,3 @@
-# ror-records
-Test repository for developing deployment process for ROR record updates.
-
 # ROR Data release creation & deployment steps
 
 ## Prepare JSON files in ror-updates
