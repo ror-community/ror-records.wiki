@@ -334,22 +334,6 @@ Choose several records from Production that were not included in the release and
 
 ```diff``` result should be nothing (no response).
 
-## Create data dump
-A data dump must be created in order to index v1. To create a data dump with records in both v2 and v1:
-
-1. In the ror-records repository, go to [Actions > Create data dump](https://github.com/ror-community/ror-records/actions/workflows/generate_dump.yml)
-2. Click Run workflow at right and set the following options:
-    - **Use workflow from:** Branch Staging (Main is also OK - doesn't matter)
-    - **Schema version:** v2
-    - **Name of the directory that the new release is located in:** vX.X
-    - **Check box to validate relationships:** Checked
-    - **Name of the existing release zip file to base this data dump from:** Name of the last production data dump from ror-data that the new dump should be built from, ex 2021-09-23-ror-data (without the .zip file extension)
-
-3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
-
-## Test data dump
-TODO: add info about running data dump tests
-
 # Release to production
 
 ## Deploy v2 to Production
@@ -398,6 +382,25 @@ Choose several new, updated and unchanged records and, for each record:
 4. Check that the record can be searched by name in the Production UI and the results are as expected.
 
         https://ror.org/search > Enter name in search box
+
+# Deploy v1 to Staging and Production
+
+## Create data dump
+A data dump must be created in order to index v1. To create a data dump with records in both v2 and v1:
+
+1. In the ror-records repository, go to [Actions > Create data dump](https://github.com/ror-community/ror-records/actions/workflows/generate_dump.yml)
+2. Click Run workflow at right and set the following options:
+    - **Use workflow from:** Branch Staging (Main is also OK - doesn't matter)
+    - **Schema version:** v2
+    - **Name of the directory that the new release is located in:** vX.X
+    - **Check box to validate relationships:** Checked
+    - **Name of the existing release zip file to base this data dump from:** Name of the last production data dump from ror-data that the new dump should be built from, ex 2021-09-23-ror-data (without the .zip file extension)
+
+3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
+
+## Test data dump
+TODO: add info about running data dump tests
+
 
 ## Deploy v1 to Staging
 v1 deployment to api.staging.ror.org is done via a full reindex from a data dump. This means that a data dump must be generated in ror-data before v1 can be indexed.
