@@ -350,22 +350,6 @@ A data dump must be created in order to index v1. To create a data dump with rec
 ## Test data dump
 TODO: add info about running data dump tests
 
-## Deploy v1 to Staging
-v1 deployment to api.staging.ror.org is done via a full reindex from a data dump. This means that a data dump must be generated in ror-data before v1 can be indexed.
-
-1. Go to https://github.com/ror-community/ror-records/actions/workflows/staging_index_dump.yml (Actions > STAGING index full data dump in the ror-records repository)
-2. Click Run workflow at right and set the following options:
-    - **Use workflow from:** Branch Staging (will fail if any other branch selected)
-    - **Name of existing release dump file to index:** Name of the dump file to index, ex 2021-09-23-ror-data (without the .zip file extension). Must exist in ror-data.
-    - **Schema version to index:** v1
-    - **ROR data env:** prod (uses dump from ror-data)
-
-3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
-4. If this workflow fails, most likely there was a timeout in the API server. In this case, the file was likely successfully indexed; the server connection just timed out before indexing completed. Check https://api.staging.ror.org/v1/organizations to see whether the dump was indexed.
-
-## Test v1 Staging release
-Perform API tests above, using v1 base URL https://api.staging.ror.org/v1/organizations . v1 is not available in the UI.
-
 # Release to production
 
 ## Deploy v2 to Production
@@ -414,6 +398,22 @@ Choose several new, updated and unchanged records and, for each record:
 4. Check that the record can be searched by name in the Production UI and the results are as expected.
 
         https://ror.org/search > Enter name in search box
+
+## Deploy v1 to Staging
+v1 deployment to api.staging.ror.org is done via a full reindex from a data dump. This means that a data dump must be generated in ror-data before v1 can be indexed.
+
+1. Go to https://github.com/ror-community/ror-records/actions/workflows/staging_index_dump.yml (Actions > STAGING index full data dump in the ror-records repository)
+2. Click Run workflow at right and set the following options:
+    - **Use workflow from:** Branch Staging (will fail if any other branch selected)
+    - **Name of existing release dump file to index:** Name of the dump file to index, ex 2021-09-23-ror-data (without the .zip file extension). Must exist in ror-data.
+    - **Schema version to index:** v1
+    - **ROR data env:** prod (uses dump from ror-data)
+
+3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
+4. If this workflow fails, most likely there was a timeout in the API server. In this case, the file was likely successfully indexed; the server connection just timed out before indexing completed. Check https://api.staging.ror.org/v1/organizations to see whether the dump was indexed.
+
+## Test v1 Staging release
+Perform API tests above, using v1 base URL https://api.staging.ror.org/v1/organizations . v1 is not available in the UI.
 
 ## Deploy v1 to Production
 
