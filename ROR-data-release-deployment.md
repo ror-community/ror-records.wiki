@@ -445,7 +445,36 @@ v1 deployment to api.staging.ror.org is done via a full reindex from a data dump
 4. If this workflow fails, most likely there was a timeout in the API server. In this case, the file was likely successfully indexed; the server connection just timed out before indexing completed. Check https://api.staging.ror.org/v1/organizations to see whether the dump was indexed.
 
 ## Test v1 Staging release
-Perform API tests above, using v1 base URL https://api.staging.ror.org/v1/organizations . v1 is not available in the UI.
+### Automated testing
+
+1. Run the release tests script, passing in the extracted v1 files directory and same text file containing all ROR IDs from the prior release tests, identifying the environment as staging and schema version as v1:
+```bash
+python release_tests.py -r /path/to/extracted_files/directory -a all_ror_ids.txt -e stg -v 1
+```
+
+There is no v1 UI, so UI tests are not available. 
+
+2. Review the generated output files:
+   - release_tests.csv: Contains results of API retrieval, comparison and search tests
+   - jsondiff.csv: Details of any differences found between staging and production records
+
+### Manual testing
+
+Choose several new, updated and unchanged records and, for each record:
+
+1. Check that the record can be retrieved from the v1 Staging API
+
+        curl https://api.staging.ror.org/v1/organizations/[RORID]
+
+2. Check that the record can be searched by name in the v1 Staging API (make sure to [escape spaces and reserved characters](https://ror.readme.io/docs/rest-api#reserved-characters))
+
+          curl https://api.staging.ror.org/v1/organizations?query=[RECORD%20NAME]
+
+3. Retrieve the record from the v1 Staging API and the v1 Production API and compare changes to verify that the expected changes where made.
+
+        curl https://api.staging.ror.org/v1/organizations/[ROR ID] > staging_[RORID].json
+        curl https://api.ror.org/v1/organizations/[ROR ID] > prod_[RORID].json
+        diff staging_[RORID].json prod_[RORID].json
 
 ## Deploy v1 to Production
 
@@ -462,7 +491,36 @@ v1 deployment to api.ror.org is done via a full reindex from a data dump. This m
 4. If this workflow fails, most likely there was a timeout in the API server. In this case, the file was likely successfully indexed; the server connection just timed out before indexing completed. Check https://api.ror.org/v1/organizations to see whether the dump was indexed.
 
 ## Test v1 Production release
-Perform API tests above, using v1 base URL https://api.ror.org/v1/organizations . v1 is not available in the UI.
+
+### Automated testing
+
+1. Run the release tests script, passing in the extracted v1 files directory and same text file containing all ROR IDs from the prior release tests, identifying the environment as staging and schema version as v1:
+```bash
+python release_tests.py -r /path/to/extracted_files/directory -a all_ror_ids.txt -e prd -v 1
+```
+There is no v1 UI, so UI tests are not available. 
+
+2. Review the generated output files:
+   - release_tests.csv: Contains results of API retrieval, comparison and search tests
+   - jsondiff.csv: Details of any differences found between staging and production records
+
+### Manual testing
+
+Choose several new, updated and unchanged records and, for each record:
+
+1. Check that the record can be retrieved from the v1 Production API
+
+        curl https://api.ror.org/v1/organizations/[RORID]
+
+2. Check that the record can be searched by name in the v1 Production API (make sure to [escape spaces and reserved characters](https://ror.readme.io/docs/rest-api#reserved-characters))
+
+          curl https://api.ror.org/v1/organizations?query=[RECORD%20NAME]
+
+3. Retrieve the record from the v1 Staging API and the v1 Production API and compare changes to verify that the expected changes where made.
+
+        curl https://api.staging.ror.org/v1/organizations/[ROR ID] > staging_[RORID].json
+        curl https://api.ror.org/v1/organizations/[ROR ID] > prod_[RORID].json
+        diff staging_[RORID].json prod_[RORID].json
 
 # Publish public data dump
 
