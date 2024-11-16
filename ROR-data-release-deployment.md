@@ -350,6 +350,20 @@ Deploying v2 to ror.org/search and api.ror.org requires making a Github pull req
 14. A Github action [Deploy to prod v2 only](https://github.com/ror-community/ror-records/actions/workflows/main_release.yml) will be triggered, which pushes the new and updated JSON files to AWS S3, indexes the data into the production v2 ROR Elasticsearch index. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel. The new data should now be available in https://ror.org/search and https://api.ror.org/v2/organizations
 
 ## Test v2 Production release
+### Automated testing
+
+1. Run the release tests script, passing in the release directory and same text file containing all ROR IDs from the prior release used to test staging, identifying the environment as production and schema version as v2:
+```bash
+python release_tests.py -r /path/to/release/directory -a all_ror_ids.txt -e prd -v 2
+```
+
+2. Review the generated output files:
+   - release_tests.csv: Contains results of API retrieval, comparison and search tests
+   - jsondiff.csv: Details of any differences found between staging and production records
+   - ui_tests.csv: Results of UI verification tests
+
+
+### Manual testing
 
 Choose several new, updated and unchanged records and, for each record:
 
@@ -384,8 +398,37 @@ A data dump must be created in order to index v1. To create a data dump with rec
 
 3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
 
+Let me revise the section to explicitly state that API testing is only for v2:
+
 ## Test data dump
-TODO: add info about running data dump tests
+### Test v2 data dump
+1. Run the data dump tests script, comparing the old and new data dumps and testing against the API:
+```bash
+python data_dump_tests.py -r /path/to/release/directory -o /path/to/old/data_dump.json -n /path/to/new/data_dump.json -v 2 -a
+```
+
+2. Verify that the total count is as anticipated for the release. Review the generated output files for any errors or discrepancies:
+- missing_ids.csv: Lists any release files not found in the new data dump
+- release_file_data_dump_file_diff.csv: Details differences between release files and their representation in the data dump
+- jsondiff.csv: Shows differences between old and new data dumps for non-release records
+- prod_data_dump_discrepancies.csv: Lists any discrepancies found between random data dump records and the API
+
+The lat and lng values for a small number of records in the data dump file vs. production is occasionally different because of rounding/truncation that occurs with the Elasticsearch indexing. These discrepancies can be ignored.
+.
+
+### Test v1 data dump
+1. First, extract the v1 files from the v1 data dump that correspond to the records in the release, using the [script for extracting v1 files](https://github.com/ror-community/curation_ops/tree/main/utilities/extract_v1_files):
+```bash
+python extract_v1_files.py -d /path/to/v1/data_dump.json -r /path/to/release/directory -o extracted_v1_files
+```
+
+2. Run the data dump without the API check (API testing is not performed for v1 because it hasn't been deployed):
+```bash
+python data_dump_tests.py -r extracted_v1_files -o /path/to/old/data_dump.json -n /path/to/new/data_dump.json -v 1
+```
+
+3. Verify that the total count is the same for the v1 and v2 dumps and the generated output files:
+- jsondiff.csv: Shows differences between old and new data dumps for non-release records
 
 
 ## Deploy v1 to Staging
