@@ -250,7 +250,31 @@ If records needed to be added or changed after an initial Staging release, add t
 
 ## Test v2 Staging release
 
-### New records
+### Automated testing
+
+1. Create a text file using the [script for getting all ROR IDS from data dump file](https://github.com/ror-community/curation_ops/tree/main/utilities/get_all_ror_ids/get_all_ror_ids_from_data_dump)
+
+2. Run the release tests script, passing in the release directory and the text file, identifying the environment as staging and schema version as v2:
+```bash
+python release_tests.py -r /path/to/release/directory -a all_ror_ids.txt -e stg -v 2
+```
+
+This script will automatically:
+- Test retrieval of all release records via API and compare them against the release files to make sure theyre the same
+- Verify all records can be retrieved name-based search functionality
+- Sample records that were not included in the release to verify no unexpected data changes have occurred
+- Verify UI display and search for a random subset of the release records
+
+
+3. Review the generated output files:
+   - release_tests.csv: Contains results of API retrieval, comparison and search tests
+   - jsondiff.csv: Details of any differences found between staging and production records
+   - ui_tests.csv: Results of UI verification tests
+
+
+### Manual testing
+
+#### New records
 Choose several new records from the Staging release and, for each record:
 1. Check that the record can be retrieved from the Staging API
 
@@ -264,7 +288,7 @@ Choose several new records from the Staging release and, for each record:
 
         https://staging.ror.org/search > Enter name in search box
 
-### Updated records
+#### Updated records
 Choose several updated records from the Staging release and, for each record:
 
 1. Check that the record can be retrieved from the v2 Staging API
@@ -285,7 +309,7 @@ Choose several updated records from the Staging release and, for each record:
 
         https://staging.ror.org/search > Enter name in search box
 
-### Unchanged records
+#### Unchanged records
 Choose several records from Production that were not included in the release and for each record:
 
 1. Retrieve the record from the v2 Staging API and the v2 Production API and compare changes to verify that the records are identical.
