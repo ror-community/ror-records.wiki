@@ -179,7 +179,7 @@ These steps assume that you have already [installed and configured git](https://
 ## Push new/updated ROR JSON files to release branch in ror-records
 
 ### Github UI
-1. On your computer, place all the JSON files for the new and updated ROR records into a folder with the **exact same name** as the release branch (ex, v1.3).
+1. On your computer, place all the JSON files for the new and updated ROR records and the relationships.csv into a folder with the **exact same name** as the release branch (ex, v1.3).
 2. In the ror-records repository, click the Branches dropdown at left and choose the vX.X branch that you created in the previous steps.
 3. Click the Add file button at right and choose Upload files
 4. Add your folder of files as prompted
