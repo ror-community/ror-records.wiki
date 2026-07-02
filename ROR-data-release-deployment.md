@@ -226,7 +226,7 @@ Deploying v2 to staging.ror.org/search and api.staging.ror.org requires making a
 - **Open pull request against Staging branch:** Check user permissions and validate files
 - **Merge pull request to Staging branch:**  Check user permissions, deploy release candidate to Staging API (v2 only)
 
-v1 must be deployed separately, after data dump is created.
+After v2 is deployed, a data dump is created.
 
 *Note that only specific Github users (ROR staff) are allowed to open/merge pull requests and create releases.*
 
@@ -383,10 +383,10 @@ Choose several new, updated and unchanged records and, for each record:
 
         https://ror.org/search > Enter name in search box
 
-# Deploy v1 to Staging and Production
+# Create and test data dump
 
 ## Create data dump
-A data dump must be created in order to index v1. To create a data dump with records in both v2 and v1:
+Next, a data dump must be created. To create a data dump:
 
 1. In the ror-records repository, go to [Actions > Create data dump](https://github.com/ror-community/ror-records/actions/workflows/generate_dump.yml)
 2. Click Run workflow at right and set the following options:
@@ -401,7 +401,7 @@ A data dump must be created in order to index v1. To create a data dump with rec
 Let me revise the section to explicitly state that API testing is only for v2:
 
 ## Test data dump
-### Test v2 data dump
+### Run data dump tests
 1. Run the data dump tests script, comparing the old and new data dumps and testing against the API:
 ```bash
 python data_dump_tests.py -r /path/to/release/directory -o /path/to/old/data_dump.json -n /path/to/new/data_dump.json -v 2 -a
@@ -416,111 +416,6 @@ python data_dump_tests.py -r /path/to/release/directory -o /path/to/old/data_dum
 The lat and lng values for a small number of records in the data dump file vs. production is occasionally different because of rounding/truncation that occurs with the Elasticsearch indexing. These discrepancies can be ignored.
 .
 
-### Test v1 data dump
-1. First, extract the v1 files from the v1 data dump that correspond to the records in the release, using the [script for extracting v1 files](https://github.com/ror-community/curation_ops/tree/main/utilities/extract_v1_files):
-```bash
-python extract_v1_files.py -d /path/to/v1/data_dump.json -r /path/to/release/directory -o extracted_v1_files
-```
-
-2. Run the data dump without the API check (API testing is not performed for v1 because it hasn't been deployed):
-```bash
-python data_dump_tests.py -r extracted_v1_files -o /path/to/old/data_dump.json -n /path/to/new/data_dump.json -v 1
-```
-
-3. Verify that the total count is the same for the v1 and v2 dumps and the generated output files:
-- jsondiff.csv: Shows differences between old and new data dumps for non-release records
-
-
-## Deploy v1 to Staging
-v1 deployment to api.staging.ror.org is done via a full reindex from a data dump. This means that a data dump must be generated in ror-data before v1 can be indexed.
-
-1. Go to https://github.com/ror-community/ror-records/actions/workflows/staging_index_dump.yml (Actions > STAGING index full data dump in the ror-records repository)
-2. Click Run workflow at right and set the following options:
-    - **Use workflow from:** Branch Staging (will fail if any other branch selected)
-    - **Name of existing release dump file to index:** Name of the dump file to index, ex 2021-09-23-ror-data (without the .zip file extension). Must exist in ror-data.
-    - **Schema version to index:** v1
-    - **ROR data env:** prod (uses dump from ror-data)
-
-3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
-4. If this workflow fails, most likely there was a timeout in the API server. In this case, the file was likely successfully indexed; the server connection just timed out before indexing completed. Check https://api.staging.ror.org/v1/organizations to see whether the dump was indexed.
-
-## Test v1 Staging release
-### Automated testing
-
-1. Run the release tests script, passing in the extracted v1 files directory and same text file containing all ROR IDs from the prior release tests, identifying the environment as staging and schema version as v1:
-```bash
-python release_tests.py -r /path/to/extracted_files/directory -a all_ror_ids.txt -e stg -v 1
-```
-
-There is no v1 UI, so UI tests are not available. 
-
-2. Review the generated output files:
-   - release_tests.csv: Contains results of API retrieval, comparison and search tests
-   - jsondiff.csv: Details of any differences found between staging and production records
-
-### Manual testing
-
-Choose several new, updated and unchanged records and, for each record:
-
-1. Check that the record can be retrieved from the v1 Staging API
-
-        curl https://api.staging.ror.org/v1/organizations/[RORID]
-
-2. Check that the record can be searched by name in the v1 Staging API (make sure to [escape spaces and reserved characters](https://ror.readme.io/docs/rest-api#reserved-characters))
-
-          curl https://api.staging.ror.org/v1/organizations?query=[RECORD%20NAME]
-
-3. Retrieve the record from the v1 Staging API and the v1 Production API and compare changes to verify that the expected changes where made.
-
-        curl https://api.staging.ror.org/v1/organizations/[ROR ID] > staging_[RORID].json
-        curl https://api.ror.org/v1/organizations/[ROR ID] > prod_[RORID].json
-        diff staging_[RORID].json prod_[RORID].json
-
-## Deploy v1 to Production
-
-v1 deployment to api.ror.org is done via a full reindex from a data dump. This means that a data dump must be generated in ror-data before v1 can be indexed.
-
-1. Go to https://github.com/ror-community/ror-records/actions/workflows/prod_index_dump.yml (Actions > PROD index full data dump in the ror-records repository)
-2. Click Run workflow at right and set the following options:
-    - **Use workflow from:** Branch Main (will fail if any other branch selected)
-    - **Name of existing release dump file to index:** Name of the dump file to index, ex 2021-09-23-ror-data (without the .zip file extension). Must exist in ror-data.
-    - **Schema version to index:** v1
-    - **ROR data env:** prod (uses dump from ror-data)
-
-3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
-4. If this workflow fails, most likely there was a timeout in the API server. In this case, the file was likely successfully indexed; the server connection just timed out before indexing completed. Check https://api.ror.org/v1/organizations to see whether the dump was indexed.
-
-## Test v1 Production release
-
-### Automated testing
-
-1. Run the release tests script, passing in the extracted v1 files directory and same text file containing all ROR IDs from the prior release tests, identifying the environment as staging and schema version as v1:
-```bash
-python release_tests.py -r /path/to/extracted_files/directory -a all_ror_ids.txt -e prd -v 1
-```
-There is no v1 UI, so UI tests are not available. 
-
-2. Review the generated output files:
-   - release_tests.csv: Contains results of API retrieval, comparison and search tests
-   - jsondiff.csv: Details of any differences found between staging and production records
-
-### Manual testing
-
-Choose several new, updated and unchanged records and, for each record:
-
-1. Check that the record can be retrieved from the v1 Production API
-
-        curl https://api.ror.org/v1/organizations/[RORID]
-
-2. Check that the record can be searched by name in the v1 Production API (make sure to [escape spaces and reserved characters](https://ror.readme.io/docs/rest-api#reserved-characters))
-
-          curl https://api.ror.org/v1/organizations?query=[RECORD%20NAME]
-
-3. Retrieve the record from the v1 Staging API and the v1 Production API and compare changes to verify that the expected changes where made.
-
-        curl https://api.staging.ror.org/v1/organizations/[ROR ID] > staging_[RORID].json
-        curl https://api.ror.org/v1/organizations/[ROR ID] > prod_[RORID].json
-        diff staging_[RORID].json prod_[RORID].json
 
 # Publish public data dump
 
@@ -547,6 +442,8 @@ The script that publishes the dump to Zenodo uses the zip file from ror-data and
 
 3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.communities/ror-data. The DOI of the new upload will be shown in the "execute script" step of the Action run output in Github.
 
+4. If release fails, a draft might be available on Zenodo. Log in and check on "My dashboard." If available, use draft to manually publish release and reupload zip file to ensure data dump is uncorrupted. Otherwise, create a new draft of "ROR Data" and publish manually. 
+
 ## Announce production release
 Announce the production release on the following channels:
 - Community channel in ROR Slack
@@ -563,7 +460,7 @@ Announce the production release on the following channels:
 # Misc
 ## Manual deployment v2 only
 
-**This process can only be used for v2. To deploy (or re-deploy) v1, follow the deploy v1 steps above to deploy from a data dump.**
+**This process can only be used for v2.**
 
 Occasionally, a 504 Gateway Timeout happens while indexing files into AWS ElasticSearch during automated v2 staging or production deployment. This will cause the automatic Deploy to Staging (on PR merge) or Deploy to Prod (on release) actions to fail at the Index file step.
 
