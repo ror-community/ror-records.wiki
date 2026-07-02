@@ -398,8 +398,6 @@ Next, a data dump must be created. To create a data dump:
 
 3. Click the green Run workflow button. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel.
 
-Let me revise the section to explicitly state that API testing is only for v2:
-
 ## Test data dump
 ### Run data dump tests
 1. Run the data dump tests script, comparing the old and new data dumps and testing against the API:
