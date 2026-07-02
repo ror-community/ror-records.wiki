@@ -29,7 +29,7 @@ These steps assume that you have already [installed and configured git](https://
         mkdir rc-v1.3-review
 
 2. Create subdirectories ```new``` and ```updates``` inside the directory you just created.
-*Note: Creating both directories is not required in order for validation and relationship generation actions to work. If there are only new records or only updates, you only need to create one directory. If there's no ```updates``` directory but the relatinships.csv file contains relationships to production records, the relationship generation action will create an ```updates``` directory and download production records into it.*
+*Note: Creating both directories is not required in order for validation and relationship generation actions to work. If there are only new records or only updates, you only need to create one directory. If there's no ```updates``` directory but the relationships.csv file contains relationships to production records, the relationship generation action will create an ```updates``` directory and download production records into it.*
 
         mkdir rc-v1.3-review/new
         mkdir rc-v1.3-review/updates
@@ -61,7 +61,7 @@ JSON files for new and updated ROR records should be validated before generating
 4. If this workflow fails, there's an issue with the data in one of more ROR record JSON files that needs to be corrected. In that case, check the error details, make the needed corrections, commit and push the files to your working branch and repeat steps 1-3 to re-run the Validate files workflow.
 
 ## Generate relationships
-Relationships are not included in the intitial ROR record JSON files. Relationships are generated using a script [generaterelationships.py](https://github.com/ror-community/curation_ops/blob/v2-crosswalk/generate_relationships/generate_relationships.py) triggered by a Github action [Create relationships](https://github.com/ror-community/ror-updates/actions/workflows/generate_relationships.yml), which should be run AFTER all new and updated JSON records to be included in the release are uploaded to ror-updates.
+Relationships are not included in the initial ROR record JSON files. Relationships are generated using a script [generaterelationships.py](https://github.com/ror-community/curation_ops/blob/v2-crosswalk/generate_relationships/generate_relationships.py) triggered by a Github action [Create relationships](https://github.com/ror-community/ror-updates/actions/workflows/generate_relationships.yml), which should be run AFTER all new and updated JSON records to be included in the release are uploaded to ror-updates.
 
 
 1. Create relationships list as a CSV file using the template [[TEMPLATE] relationships.csv](https://docs.google.com/spreadsheets/d/17rA549Q6Vc-YyH8WUtXUOvsAROwCDmt1vy4Rjce-ELs) and name the file relationships.csv. **IMPORTANT! File must be named relationships.csv and fields used by the script must be formatted correctly**. Template fields used by the script are:
@@ -244,7 +244,7 @@ After v2 is deployed, a data dump is created.
 If records needed to be added or changed after an initial Staging release, add the new/updated records to the existing release branch per [Push new/updated ROR JSON files to release branch](#push-newupdated-ror-json-files-to-release-branch) and repeat the steps to [Deploy to v2 Staging](#deploy-to-v2-staging). A few points to note with multiple Staging releases:
 
 - Relationship generation/removal, label updates, addresses updates and last modified date udpates may need to be re-run in ror-updates, depending on changes.
-- Do not remove records from the release branch that have already been deployed to Staging. Overwrite any records already deployed to Staging that require changes and leave the rest as they are. When ready to deploy to poduction, the release branch should contain all new/updated records to be included in the production release.
+- Do not remove records from the release branch that have already been deployed to Staging. Overwrite any records already deployed to Staging that require changes and leave the rest as they are. When ready to deploy to production, the release branch should contain all new/updated records to be included in the production release.
 - Include relationships for any records already in merged to the vX.X directory on Staging in the release branch relationships.csv (not just the current deployment)
 - Deleting record files from the release branch after they have been deployed to Staging will not remove them from the Staging index. At the moment, this will need to be done manually by a developer; in the future, we will add a mechanism to remove records from the Staging index that have been deleted from an release branch. This does not affect production, as the production index is completely separate.
 
@@ -345,7 +345,7 @@ Deploying v2 to ror.org/search and api.ror.org requires making a Github pull req
 9. Click Draft new release at right
 10. Click the Choose a tag dropdown and enter the version number for the release, ex v1.3. This should be the same number as the release branch and the directory that the release files are located in. Click Create new tag X.X on publish.
 11. In the Release name field, enter ```vX.X``` (replace X.X with the release tag number)
-12. In the Dsecribe this release field, enter ```Includes updates listed in https://github.com/ror-community/ror-records/milestone/X``` (link to correct milestone for this release)
+12. In the Describe this release field, enter ```Includes updates listed in https://github.com/ror-community/ror-updates/milestone/X``` (link to correct milestone for this release)
 13. Click Publish release
 14. A Github action [Deploy to prod v2 only](https://github.com/ror-community/ror-records/actions/workflows/main_release.yml) will be triggered, which pushes the new and updated JSON files to AWS S3, indexes the data into the production v2 ROR Elasticsearch index. Success/error status will be shown in Github actions and posted to the #ror-curation-releases Slack channel. The new data should now be available in https://ror.org/search and https://api.ror.org/v2/organizations
 
@@ -452,8 +452,8 @@ Announce the production release on the following channels:
 
 ## Clean up ror-updates Github
 1. Close the release milestone
-2. Close the issues in the milestone
-3. Move the issues in the milestone to the "Done" column on the project board
+2. Close the issues in the milestone, using the [close issues script](https://github.com/ror-community/curation_ops/tree/main/after_release/close_issues)
+3. Move the issues in the milestone to the "Done (Released on Production)" column on the project board, using the [move issues script](https://github.com/ror-community/curation_ops/tree/main/move_to_column)
 
 # Misc
 ## Manual deployment v2 only
@@ -470,7 +470,7 @@ In this case, you can re-run the deployment action manually:
     - **Schema version to index:** v2
     - **Name of the release tag that you would like to deploy (prod) OR Name of the directory you would like to deploy (staging):** vX.X
 
-3. Click the Run workflow button. If sucessful, a green checkbox will be shown in the Actions history, and a success messages will be posted to the #ror-curation-releases Slack channel.
+3. Click the Run workflow button. If successful, a green checkbox will be shown in the Actions history, and a success messages will be posted to the #ror-curation-releases Slack channel.
 
 
 
